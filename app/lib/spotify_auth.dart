@@ -1,13 +1,15 @@
 import 'dart:convert';
+import 'dart:math';
 
+import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:spotify_sdk/spotify_sdk.dart';
+import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 
 final String clientId = dotenv.env['spotify_client_id'] ?? '';
-final String clientSecret = dotenv.env['spotify_client_secret'] ?? '';
-const redirectUri = 'mixafy://callback';
+const redirectScheme = 'mixafy';
+const redirectUri = '$redirectScheme://callback';
 final String scopes = [
   "playlist-read-private",
   "user-modify-playback-state",
@@ -18,62 +20,169 @@ final String scopes = [
   "app-remote-control"
 ].join(' ');
 
-Future<Map<String, dynamic>> fetchSpotifyToken(String code) async {
-  if (clientId.isEmpty || clientSecret.isEmpty) {
-    throw Exception('Spotify client credentials are not set in .env');
-  }
+/// The tokens of one login. The access token lasts one hour. The refresh token
+/// gets new access tokens for up to six months.
+class SpotifySession {
+  final String accessToken;
+  final String refreshToken;
+  final DateTime expiresAt;
 
-  final credentials = base64Encode(utf8.encode('$clientId:$clientSecret'));
+  SpotifySession({
+    required this.accessToken,
+    required this.refreshToken,
+    required this.expiresAt,
+  });
 
-  try {
-    final response = await Dio().post<Map<String, dynamic>>(
-      'https://accounts.spotify.com/api/token',
-      data: {
-        'code': code,
-        'redirect_uri': redirectUri,
-        'grant_type': 'authorization_code',
-      },
-      options: Options(
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-          'Authorization': 'Basic $credentials',
-        },
-        contentType: Headers.formUrlEncodedContentType,
-      ),
-    );
-
-    return response.data ?? {};
-  } on DioException catch (e) {
-    if (e.response != null) {
-      throw Exception(
-        'Spotify token request failed: '
-        '${e.response?.statusCode} - ${e.response?.data}',
+  /// Spotify does not always send a new refresh token. If it does not, the
+  /// [previousRefreshToken] stays valid.
+  factory SpotifySession.fromResponse(Map<String, dynamic> response,
+          {String? previousRefreshToken}) =>
+      SpotifySession(
+        accessToken: response['access_token'] as String,
+        refreshToken:
+            (response['refresh_token'] ?? previousRefreshToken) as String,
+        expiresAt: DateTime.now()
+            .add(Duration(seconds: (response['expires_in'] as num).toInt())),
       );
-    } else {
-      throw Exception('Spotify token request error: ${e.message}');
-    }
-  }
+
+  factory SpotifySession.fromJson(Map<String, dynamic> json) => SpotifySession(
+        accessToken: json['accessToken'] as String,
+        refreshToken: json['refreshToken'] as String,
+        expiresAt:
+            DateTime.fromMillisecondsSinceEpoch(json['expiresAt'] as int),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'accessToken': accessToken,
+        'refreshToken': refreshToken,
+        'expiresAt': expiresAt.millisecondsSinceEpoch,
+      };
 }
 
-Future<void> authenticateWithSpotifyApp(Function(String) onTokenReceived,
-    Function(Exception, StackTrace) onException) async {
-  if (clientId.isEmpty) {
-    FirebaseCrashlytics.instance.recordError(
-      Exception("clientID is empty"),
-      null,
-    );
-    return;
+/// The user must log in again.
+class SessionExpiredException implements Exception {
+  @override
+  String toString() => 'The Spotify session expired';
+}
+
+/// The login did not finish. [message] never contains codes or tokens.
+class SpotifyLoginException implements Exception {
+  final String message;
+  final bool cancelled;
+
+  SpotifyLoginException(this.message, {this.cancelled = false});
+
+  @override
+  String toString() => 'Spotify login failed: $message';
+}
+
+/// Opens [url] in the browser and returns the URL that Spotify redirects to.
+typedef OpenLoginPage = Future<String> Function(String url);
+
+Future<String> _openInBrowser(String url) =>
+    FlutterWebAuth2.authenticate(url: url, callbackUrlScheme: redirectScheme);
+
+/// Logs in with the Authorization Code flow with PKCE, which needs no client
+/// secret.
+class SpotifyAuth {
+  static const _tokenUrl = 'https://accounts.spotify.com/api/token';
+
+  final Dio _dio;
+  final OpenLoginPage _openLoginPage;
+
+  SpotifyAuth({Dio? dio, OpenLoginPage? openLoginPage})
+      : _dio = dio ??
+            Dio(BaseOptions(
+              connectTimeout: const Duration(seconds: 15),
+              receiveTimeout: const Duration(seconds: 15),
+            )),
+        _openLoginPage = openLoginPage ?? _openInBrowser;
+
+  Future<SpotifySession> login() async {
+    if (clientId.isEmpty) {
+      throw SpotifyLoginException('the client ID is not set in .env');
+    }
+
+    final verifier = _randomString();
+    final state = _randomString();
+    final challenge = _base64Url(sha256.convert(ascii.encode(verifier)).bytes);
+    final url = Uri.https('accounts.spotify.com', '/authorize', {
+      'client_id': clientId,
+      'response_type': 'code',
+      'redirect_uri': redirectUri,
+      'scope': scopes,
+      'state': state,
+      'code_challenge_method': 'S256',
+      'code_challenge': challenge,
+    });
+
+    final Uri callback;
+    try {
+      callback = Uri.parse(await _openLoginPage(url.toString()));
+    } on PlatformException catch (e) {
+      if (e.code == 'CANCELED') {
+        throw SpotifyLoginException('cancelled', cancelled: true);
+      }
+      throw SpotifyLoginException('could not open the browser (${e.code})');
+    }
+
+    final params = callback.queryParameters;
+    if (params['state'] != state) {
+      throw SpotifyLoginException('unexpected response');
+    }
+    if (params['error'] == 'access_denied') {
+      throw SpotifyLoginException('access denied', cancelled: true);
+    }
+    final code = params['code'];
+    if (code == null || code.isEmpty) {
+      throw SpotifyLoginException(params['error'] ?? 'no code received');
+    }
+
+    return SpotifySession.fromResponse(await _requestToken({
+      'grant_type': 'authorization_code',
+      'code': code,
+      'redirect_uri': redirectUri,
+      'client_id': clientId,
+      'code_verifier': verifier,
+    }));
   }
 
-  try {
-    // If installed, use Spotify SDK authentication
-    var accessToken = await SpotifySdk.getAccessToken(
-      clientId: clientId,
-      redirectUrl: redirectUri,
-      scope: scopes,
-    );
-    onTokenReceived(accessToken);
-  } on Exception catch (e, s) {
-    onException(e, s);
+  /// Gets a new access token without the user. Throws
+  /// [SessionExpiredException] if Spotify no longer accepts [refreshToken], and
+  /// [DioException] for errors that can be temporary.
+  Future<SpotifySession> refresh(String refreshToken) async {
+    try {
+      return SpotifySession.fromResponse(
+        await _requestToken({
+          'grant_type': 'refresh_token',
+          'refresh_token': refreshToken,
+          'client_id': clientId,
+        }),
+        previousRefreshToken: refreshToken,
+      );
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      if (data is Map && data['error'] == 'invalid_grant') {
+        throw SessionExpiredException();
+      }
+      rethrow;
+    }
   }
+
+  Future<Map<String, dynamic>> _requestToken(Map<String, String> data) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      _tokenUrl,
+      data: data,
+      options: Options(contentType: Headers.formUrlEncodedContentType),
+    );
+    return response.data!;
+  }
+
+  static String _randomString() {
+    final random = Random.secure();
+    return _base64Url(List.generate(48, (_) => random.nextInt(256)));
+  }
+
+  static String _base64Url(List<int> bytes) =>
+      base64UrlEncode(bytes).replaceAll('=', '');
 }

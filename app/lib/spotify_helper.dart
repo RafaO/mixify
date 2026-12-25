@@ -7,6 +7,7 @@ import 'package:mixafy/entities/selectable_item.dart';
 import 'package:mixafy/entities/spotify_device.dart';
 import 'package:mixafy/entities/spotify_song.dart';
 import 'package:mixafy/entities/time_range.dart';
+import 'package:mixafy/spotify_auth.dart';
 import 'package:mixafy/spotify_waker.dart';
 
 class Result<T> {
@@ -36,6 +37,12 @@ String describePlaybackError(Object error) {
       ? '$fallback (error ${response.statusCode})'
       : '$fallback: $message (error ${response.statusCode})';
 }
+
+/// Whether the app went back to login because of [error].
+bool isSessionExpired(Object error) =>
+    error is DioException &&
+    (error.error is SessionExpiredException ||
+        error.response?.statusCode == 401);
 
 bool isPremiumRequired(Object error) {
   if (error is! DioException || error.response?.statusCode != 403) return false;

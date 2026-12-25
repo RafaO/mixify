@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:mixafy/api_service.dart';
@@ -200,9 +199,7 @@ class _ItemsGridState extends State<ItemsGrid> {
                   debugPrint("Error playing mix: \n${e.toString()}");
                   // The session expired: the app already went back to login,
                   // which also closed the progress dialog.
-                  if (e is DioException && e.response?.statusCode == 401) {
-                    return;
-                  }
+                  if (isSessionExpired(e)) return;
                   if (context.mounted) Navigator.of(context).pop();
                   await Future.delayed(const Duration(milliseconds: 100));
                   if (!context.mounted) return;
