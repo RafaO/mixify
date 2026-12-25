@@ -1,10 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:mixafy/entities/artist.dart';
+import 'package:mixafy/entities/spotify_device.dart';
 import 'package:mixafy/entities/spotify_playlist.dart';
 import 'package:mixafy/entities/spotify_song.dart';
 import 'package:mixafy/entities/time_range.dart';
 import 'package:mixafy/songs_mixer.dart';
+import 'package:mixafy/spotify_auth.dart';
 import 'package:mixafy/token_manager.dart';
 
 import 'entities/playlist_songs.dart';
@@ -12,38 +14,63 @@ import 'entities/selectable_item.dart';
 
 class APIService {
   static const String baseUrl = 'https://api.spotify.com';
+  static const _tokenKey = 'token';
+  static const _rejectedTokenKey = 'rejectedToken';
+
   final TokenManager tokenManager;
   final VoidCallback onUnauthorised;
   final SongsMixer songsMixer;
 
-  late final Dio _dio;
+  final Dio _dio;
 
   APIService({
     required this.onUnauthorised,
     required this.tokenManager,
     required this.songsMixer,
-  }) {
-    _dio = Dio(BaseOptions(baseUrl: baseUrl));
-
+    Dio? dio,
+  }) : _dio = dio ?? Dio() {
+    _dio.options.baseUrl = baseUrl;
     _dio.interceptors.add(InterceptorsWrapper(
-      onRequest: (options, handler) {
-        debugPrint(
-            "Calling ${options.uri} with token ${tokenManager.spotifyToken}");
-        if (options.baseUrl == baseUrl) {
-          options.headers['Authorization'] =
-              'Bearer ${tokenManager.spotifyToken}';
-        }
-        return handler.next(options);
-      },
-      onError: (DioException error, handler) {
-        if (error.response?.statusCode == 401) {
-          debugPrint('Token expired. Please re-login.');
-          tokenManager.expired();
-          onUnauthorised();
-        }
-        return handler.next(error);
-      },
+      onRequest: _addToken,
+      onError: _retryWithNewToken,
     ));
+  }
+
+  Future<void> _addToken(
+      RequestOptions options, RequestInterceptorHandler handler) async {
+    debugPrint("Calling ${options.uri}");
+    try {
+      final token = await tokenManager.getAccessToken(
+          rejectedToken: options.extra[_rejectedTokenKey]);
+      options.headers['Authorization'] = 'Bearer $token';
+      options.extra[_tokenKey] = token;
+    } catch (e) {
+      if (e is SessionExpiredException) onUnauthorised();
+      return handler.reject(DioException(requestOptions: options, error: e));
+    }
+    handler.next(options);
+  }
+
+  /// Spotify can reject a token before it expires. Renews it and tries once
+  /// more.
+  Future<void> _retryWithNewToken(
+      DioException error, ErrorInterceptorHandler handler) async {
+    if (error.response?.statusCode != 401) return handler.next(error);
+
+    final options = error.requestOptions;
+    if (options.extra.containsKey(_rejectedTokenKey)) {
+      debugPrint('Spotify rejected a new token. Please log in again.');
+      await tokenManager.clear();
+      onUnauthorised();
+      return handler.next(error);
+    }
+
+    options.extra[_rejectedTokenKey] = options.extra[_tokenKey];
+    try {
+      handler.resolve(await _dio.fetch(options));
+    } on DioException catch (e) {
+      handler.next(e);
+    }
   }
 
   Future<void> play(String deviceId, {List<SpotifySong>? songs}) async {
@@ -86,6 +113,12 @@ class APIService {
     );
   }
 
+  /// Spotify sends an empty list or null when there is no image.
+  String? _firstImage(dynamic item) {
+    final images = item['images'] as List?;
+    return images == null || images.isEmpty ? null : images.first['url'];
+  }
+
   Future<List<SpotifyPlaylist>> fetchPlaylists() async {
     const url = '/v1/me/playlists';
 
@@ -98,7 +131,7 @@ class APIService {
                 id: item['id'],
                 name: item['name'],
                 description: item['description'],
-                imageUrl: item['images']?[0]['url'],
+                imageUrl: _firstImage(item),
                 spotifyUrl: item['external_urls']['spotify'],
               ))
           .toList();
@@ -145,21 +178,20 @@ class APIService {
     return songsMixer.mix(songsByItem, itemsPercentage, fallbackSongsByItem);
   }
 
-  Future<String> getActiveDevice() async {
-    try {
-      final response = await _dio.get('/v1/me/player/devices');
-      if (response.statusCode == 200) {
-        List<dynamic> devices = response.data['devices'];
-        final activeDevice = devices.firstWhere(
-          (device) => device['is_active'] == true,
-          orElse: () => null,
-        );
-        return activeDevice?['id'] ?? '';
-      }
-    } catch (e) {
-      debugPrint("Error fetching active device: ${e.toString()}");
-    }
-    return '';
+  /// The devices that accept Web API commands. Throws if the request fails.
+  Future<List<SpotifyDevice>> getDevices() async {
+    final response = await _dio.get('/v1/me/player/devices');
+    final List<dynamic> devices = response.data['devices'];
+    return devices
+        .where(
+            (device) => device['id'] != null && device['is_restricted'] != true)
+        .map((device) => SpotifyDevice(
+              device['id'],
+              name: device['name'] ?? '',
+              type: device['type'] ?? '',
+              isActive: device['is_active'] == true,
+            ))
+        .toList();
   }
 
   Future<PlaylistSongs> _fetchSongsFromPlaylist(
@@ -242,7 +274,7 @@ class APIService {
           .map<Artist>((artist) => Artist(
                 artist['id'],
                 name: artist['name'],
-                imageUrl: artist['images']?[0]['url'],
+                imageUrl: _firstImage(artist),
                 spotifyUrl: artist['external_urls']['spotify'],
               ))
           .toList();

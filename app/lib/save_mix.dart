@@ -1,114 +1,71 @@
 import 'package:flutter/material.dart';
-import 'package:mixafy/entities/selectable_item.dart';
+import 'package:mixafy/theme.dart';
 
-class SaveMixScreen extends StatefulWidget {
-  final List<SelectableItem> items;
-  final bool includeSavedTracks;
-  final Function(String mixName) onSave;
+/// Asks for a name. Returns null if the user closes the sheet.
+Future<String?> askMixName(BuildContext context, {required String summary}) =>
+    showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => _SaveMixSheet(summary: summary),
+    );
 
-  const SaveMixScreen({
-    super.key,
-    required this.items,
-    required this.onSave,
-    required this.includeSavedTracks,
-  });
+class _SaveMixSheet extends StatefulWidget {
+  final String summary;
+
+  const _SaveMixSheet({required this.summary});
 
   @override
-  State<SaveMixScreen> createState() => _SaveMixScreenState();
+  State<_SaveMixSheet> createState() => _SaveMixSheetState();
 }
 
-class _SaveMixScreenState extends State<SaveMixScreen> {
-  final TextEditingController _nameController = TextEditingController();
+class _SaveMixSheetState extends State<_SaveMixSheet> {
+  final _name = TextEditingController();
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final name = _name.text.trim();
+    if (name.isNotEmpty) Navigator.of(context).pop(name);
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Save Mix'),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            TextField(
-              controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'Mix Name',
-                border: OutlineInputBorder(),
-              ),
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(screenPadding, 0, screenPadding,
+          screenPadding + MediaQuery.viewInsetsOf(context).bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Save this mix', style: theme.textTheme.titleLarge),
+          const SizedBox(height: 4),
+          Text(widget.summary,
+              style: theme.textTheme.bodyMedium
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          const SizedBox(height: 20),
+          TextField(
+            controller: _name,
+            autofocus: true,
+            textCapitalization: TextCapitalization.sentences,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _save(),
+            decoration: const InputDecoration(hintText: 'Mix name'),
+          ),
+          const SizedBox(height: 16),
+          ListenableBuilder(
+            listenable: _name,
+            builder: (_, __) => FilledButton(
+              onPressed: _name.text.trim().isEmpty ? null : _save,
+              child: const Text('Save'),
             ),
-            const SizedBox(height: 16),
-            Text(
-              'Playlists in this mix:',
-              style: theme.textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: widget.items.isEmpty
-                  ? const Center(child: Text("No playlists selected"))
-                  : ListView.builder(
-                      itemCount: widget.includeSavedTracks
-                          ? (widget.items.length + 1)
-                          : widget.items.length,
-                      itemBuilder: (context, index) {
-                        if (widget.includeSavedTracks && index == 0) {
-                          return const Card(
-                            child: ListTile(
-                              leading: SizedBox(
-                                width: 40,
-                                height: 40,
-                                child: Icon(
-                                  Icons.favorite,
-                                  color: Colors.green,
-                                  size: 28,
-                                ),
-                              ),
-                              title: Text('Your Liked Songs'),
-                            ),
-                          );
-                        }
-                        final adjustedIndex =
-                            widget.includeSavedTracks ? index - 1 : index;
-                        final playlist = widget.items[adjustedIndex];
-                        return Card(
-                          child: ListTile(
-                            leading: playlist.imageUrl != null
-                                ? Image.network(
-                                    playlist.imageUrl!,
-                                    width: 40,
-                                    height: 40,
-                                    fit: BoxFit.cover,
-                                  )
-                                : const Icon(Icons.music_note),
-                            title: Text(playlist.name),
-                          ),
-                        );
-                      },
-                    ),
-            ),
-            const SizedBox(height: 16),
-            Center(
-              child: ElevatedButton(
-                onPressed: () {
-                  final mixName = _nameController.text.trim();
-                  if (mixName.isNotEmpty) {
-                    widget.onSave(mixName);
-                    Navigator.of(context).pop();
-                  }
-                },
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 32.0, vertical: 12.0),
-                  textStyle: const TextStyle(fontSize: 16),
-                ),
-                child: const Text('Save Mix'),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

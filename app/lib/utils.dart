@@ -24,13 +24,13 @@ void showMixafyDialog({
   showDialog(
     context: context,
     builder: (context) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Row(
         children: [
-          if (assetImage != null)
+          if (assetImage != null) ...[
             Image.asset(assetImage, height: 24),
-          if (assetImage != null) const SizedBox(width: 10),
-          Text(title),
+            const SizedBox(width: 10),
+          ],
+          Flexible(child: Text(title)),
         ],
       ),
       content: Text(message),
@@ -40,14 +40,8 @@ void showMixafyDialog({
             onPressed: onSecondaryPressed ?? () => Navigator.of(context).pop(),
             child: Text(secondaryButtonText),
           ),
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.green,
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
+        FilledButton(
+          style: FilledButton.styleFrom(minimumSize: const Size(80, 44)),
           onPressed: onPrimaryPressed ?? () => Navigator.of(context).pop(),
           child: Text(primaryButtonText),
         ),
@@ -55,4 +49,3 @@ void showMixafyDialog({
     ),
   );
 }
-

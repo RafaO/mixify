@@ -19,4 +19,11 @@ class Artist implements SelectableItem {
     required this.spotifyUrl,
     this.description,
   });
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) || other is Artist && id == other.id;
+
+  @override
+  int get hashCode => id.hashCode;
 }

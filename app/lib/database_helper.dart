@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:mixafy/entities/artist.dart';
 import 'package:mixafy/entities/mix.dart';
+import 'package:mixafy/entities/selectable_item.dart';
 import 'package:mixafy/entities/spotify_playlist.dart';
 import 'package:mixafy/entities/time_range.dart';
 import 'package:path/path.dart';
@@ -11,6 +13,10 @@ class DatabaseHelper {
 
   factory DatabaseHelper() => _instance;
   static Database? _database;
+
+  // The playlists table also holds artists. The type tells them apart.
+  static const _playlistType = 'playlist';
+  static const _artistType = 'artist';
 
   DatabaseHelper._internal();
 
@@ -26,7 +32,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       dbPath,
-      version: 2,
+      version: 3,
       onCreate: (db, version) async {
         await db.execute('''
   CREATE TABLE mixes (
@@ -43,7 +49,8 @@ class DatabaseHelper {
     id TEXT PRIMARY KEY,
     name TEXT,
     description TEXT,
-    imageUrl TEXT
+    imageUrl TEXT,
+    type TEXT NOT NULL DEFAULT '$_playlistType'
   )
 ''');
 
@@ -60,6 +67,14 @@ class DatabaseHelper {
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
           await db.execute('ALTER TABLE mixes ADD COLUMN includeSavedTracks INTEGER DEFAULT 0');
+        }
+        if (oldVersion < 3) {
+          await db.execute(
+              "ALTER TABLE playlists ADD COLUMN type TEXT NOT NULL DEFAULT '$_playlistType'");
+          // Older versions saved artists as playlists. Artists never had a
+          // description, and Spotify's artist photos share this prefix.
+          await db.update('playlists', {'type': _artistType},
+              where: "description IS NULL AND imageUrl LIKE '%/ab676161%'");
         }
       },
     );
@@ -78,22 +93,22 @@ class DatabaseHelper {
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
 
-    for (var playlist in mix.items) {
-      await db.insert(
-        'playlists',
-        {
-          'id': playlist.id,
-          'name': playlist.name,
-          'description': playlist.description,
-          'imageUrl': playlist.imageUrl
-        },
-        conflictAlgorithm:
-            ConflictAlgorithm.ignore, // Prevent duplicate inserts
-      );
+    for (var item in mix.items) {
+      final row = {
+        'id': item.id,
+        'name': item.name,
+        'description': item.description,
+        'imageUrl': item.imageUrl,
+        'type': item is Artist ? _artistType : _playlistType,
+      };
+      // Other mixes can use the same item, so update it instead of replacing it.
+      final updated = await db
+          .update('playlists', row, where: 'id = ?', whereArgs: [item.id]);
+      if (updated == 0) await db.insert('playlists', row);
 
       await db.insert(
         'mix_playlists',
-        {'mixId': mixId, 'playlistId': playlist.id},
+        {'mixId': mixId, 'playlistId': item.id},
         conflictAlgorithm: ConflictAlgorithm.ignore,
       );
     }
@@ -112,20 +127,25 @@ class DatabaseHelper {
       WHERE mp.mixId = ?
     ''', [mixId]);
 
-      final playlists =
-          playlistRows.map((row) => SpotifyPlaylist.fromJson(row)).toList();
+      final items = playlistRows.map(_itemFromRow).toList();
 
       mixes.add(Mix(
         mixName: mixRow['mixName'],
         userId: mixRow['userId'],
         timeRange: TimeRange.fromJson(mixRow['timeRange']),
-        items: playlists,
+        items: items,
         includeSavedTracks: (mixRow['includeSavedTracks'] ?? 0) == 1,
       ));
     }
 
     return mixes;
   }
+
+  SelectableItem _itemFromRow(Map<String, dynamic> row) =>
+      row['type'] == _artistType
+          ? Artist(row['id'],
+              name: row['name'], imageUrl: row['imageUrl'], spotifyUrl: null)
+          : SpotifyPlaylist.fromJson(row);
 
   Future<bool> deleteMix(String mixName) async {
     final db = await database;

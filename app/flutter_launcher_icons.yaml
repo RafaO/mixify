@@ -1,13 +1,13 @@
-# flutter pub run flutter_launcher_icons
+# fvm dart run flutter_launcher_icons
 flutter_launcher_icons:
-  image_path: "assets/logo/logo-ios.png"
+  image_path: "assets/logo/launcher-full.png"
 
   android: true
   min_sdk_android: 21 # android min sdk min:16, default 21
-  image_path_android: "assets/logo/logo-android.png"
   adaptive_icon_background: "#000000"
-  adaptive_icon_foreground: "assets/logo/headphones-android.png"
+  adaptive_icon_foreground: "assets/logo/launcher-foreground.png"
+  adaptive_icon_foreground_inset: 0 # the image already has the safe margin
+  adaptive_icon_monochrome: "assets/logo/launcher-foreground.png"
 
   ios: true
-  image_path_ios: "assets/logo/headphones-ios.png"
   remove_alpha_ios: true
