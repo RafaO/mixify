@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mixafy/database_helper.dart';
+import 'package:mixafy/entities/artist.dart';
 import 'package:mixafy/entities/mix.dart';
 import 'package:mixafy/theme.dart';
 import 'package:mixafy/widgets/cover_art.dart';
@@ -113,6 +114,7 @@ class _MixTile extends StatelessWidget {
                 dimension: 64,
                 child: CoverArt(
                   mix.items.firstOrNull?.imageUrl,
+                  isCircle: mix.items.firstOrNull is Artist,
                   placeholder: Icons.favorite_rounded,
                 ),
               ),
