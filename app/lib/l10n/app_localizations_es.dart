@@ -34,8 +34,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get loginConnecting => 'Conectando…';
 
   @override
-  String get loginPremiumNote =>
-      'Para reproducir un mix necesitas Spotify Premium.';
+  String get loginPremiumNote => 'Reproducir un mix requiere Spotify Premium.';
 
   @override
   String get loginErrorTitle => 'No se pudo iniciar sesión';

@@ -8,7 +8,7 @@
   "loginTagline": "Combina tus playlists y artistas favoritos en un mix único.",
   "loginButton": "Continuar con Spotify",
   "loginConnecting": "Conectando…",
-  "loginPremiumNote": "Para reproducir un mix necesitas Spotify Premium.",
+  "loginPremiumNote": "Reproducir un mix requiere Spotify Premium.",
   "loginErrorTitle": "No se pudo iniciar sesión",
   "loginErrorMessage": "No pudimos iniciar tu sesión en Spotify. Comprueba tu conexión a internet e inténtalo de nuevo.",
   "timeRangeTitle": "Canciones añadidas",
