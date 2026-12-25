@@ -48,13 +48,17 @@ abstract class TimeRange {
     }
   }
 
+  /// For example "added within 3 months"
+  String get description =>
+      this is Forever ? 'added any time' : 'added within $this';
+
   /// Override toString for better display
   @override
   String toString() {
-    if (this is OneMonth) return '1 Month';
-    if (this is ThreeMonths) return '3 Months';
-    if (this is OneYear) return '1 Year';
-    if (this is Forever) return 'All Time';
+    if (this is OneMonth) return '1 month';
+    if (this is ThreeMonths) return '3 months';
+    if (this is OneYear) return '1 year';
+    if (this is Forever) return 'Any time';
     return 'Unknown TimeRange';
   }
 }

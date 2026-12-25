@@ -113,6 +113,12 @@ class APIService {
     );
   }
 
+  /// Spotify sends an empty list or null when there is no image.
+  String? _firstImage(dynamic item) {
+    final images = item['images'] as List?;
+    return images == null || images.isEmpty ? null : images.first['url'];
+  }
+
   Future<List<SpotifyPlaylist>> fetchPlaylists() async {
     const url = '/v1/me/playlists';
 
@@ -125,7 +131,7 @@ class APIService {
                 id: item['id'],
                 name: item['name'],
                 description: item['description'],
-                imageUrl: item['images']?[0]['url'],
+                imageUrl: _firstImage(item),
                 spotifyUrl: item['external_urls']['spotify'],
               ))
           .toList();
@@ -268,7 +274,7 @@ class APIService {
           .map<Artist>((artist) => Artist(
                 artist['id'],
                 name: artist['name'],
-                imageUrl: artist['images']?[0]['url'],
+                imageUrl: _firstImage(artist),
                 spotifyUrl: artist['external_urls']['spotify'],
               ))
           .toList();

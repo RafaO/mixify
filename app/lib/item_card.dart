@@ -1,76 +1,48 @@
 import 'package:flutter/material.dart';
+import 'package:mixafy/entities/artist.dart';
 import 'package:mixafy/entities/selectable_item.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:mixafy/widgets/cover_art.dart';
 
 class ItemCard extends StatelessWidget {
   final SelectableItem item;
-  final Function(SelectableItem) onRemove;
-  final bool displaySpotifyButton = false;
+  final ValueChanged<SelectableItem> onRemove;
 
-  const ItemCard({
-    super.key,
-    required this.item,
-    required this.onRemove,
-  });
+  const ItemCard({super.key, required this.item, required this.onRemove});
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Card(
-      elevation: 3,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AspectRatio(
-            aspectRatio: 1,
-            child: Image.network(
-              item.imageUrl!,
-              fit: BoxFit.contain,
-              errorBuilder: (context, error, stackTrace) =>
-                  const Icon(Icons.broken_image, size: 48),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 10, 10, 2),
+        child: Column(
+          children: [
+            Expanded(
+              child: Center(
+                child: CoverArt(item.imageUrl, isCircle: item is Artist),
+              ),
             ),
-          ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 8.0),
+            Row(
+              children: [
+                Expanded(
                   child: Text(
                     item.name,
-                    overflow: TextOverflow.ellipsis,
                     maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w700),
                   ),
                 ),
-              ),
-              IconButton(
-                icon: const Icon(Icons.delete),
-                onPressed: () => onRemove(item),
-                visualDensity: VisualDensity.compact,
-                padding: EdgeInsets.zero,
-              ),
-            ],
-          ),
-          if (displaySpotifyButton && item.spotifyUrl != null)
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: () async {
-                  final url = Uri.parse(item.spotifyUrl ?? "");
-                  if (await canLaunchUrl(url)) {
-                    await launchUrl(url, mode: LaunchMode.externalApplication);
-                  }
-                },
-                icon: Image.asset(
-                  'assets/Spotify_Icon_CMYK_Black.png',
-                  width: 24.0,
-                  height: 24.0,
-                  color: Colors.green,
+                IconButton(
+                  tooltip: 'Remove ${item.name}',
+                  icon: const Icon(Icons.close_rounded, size: 20),
+                  color: theme.colorScheme.onSurfaceVariant,
+                  onPressed: () => onRemove(item),
                 ),
-                label: const Text("View in Spotify"),
-              ),
+              ],
             ),
-        ],
+          ],
+        ),
       ),
     );
   }

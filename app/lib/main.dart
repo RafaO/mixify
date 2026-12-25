@@ -103,7 +103,6 @@ class _MyHomePageState extends State<MyHomePage> {
           title: "Couldn't log in",
           message: "We couldn't log you in to Spotify. "
               "Please check your internet connection and try again.",
-          assetImage: 'assets/Spotify_Icon_CMYK_Black.png',
         );
       }
     } finally {

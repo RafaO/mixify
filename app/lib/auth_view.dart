@@ -1,75 +1,90 @@
 import 'package:flutter/material.dart';
 
-class AuthView extends StatelessWidget {
+class AuthView extends StatefulWidget {
   final Future<void> Function() onButtonPressed;
 
   const AuthView({super.key, required this.onButtonPressed});
 
   @override
+  State<AuthView> createState() => _AuthViewState();
+}
+
+class _AuthViewState extends State<AuthView> {
+  bool _isLoading = false;
+
+  Future<void> _login() async {
+    setState(() => _isLoading = true);
+    await widget.onButtonPressed();
+    if (mounted) setState(() => _isLoading = false);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
+      body: DecoratedBox(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFF1DB954), Color(0xFF121212)],
+            colors: [
+              Color.alphaBlend(
+                  colors.primary.withValues(alpha: 0.35), colors.surface),
+              colors.surface,
+            ],
+            stops: const [0, 0.6],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
         ),
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: <Widget>[
-              Image.asset(
-                'assets/Spotify_Icon_CMYK_Black.png',
-                width: 120.0,
-                height: 120.0,
-              ),
-              const SizedBox(height: 40),
-              const Text(
-                'Welcome to Mixafy',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
-              ),
-              const SizedBox(height: 10),
-              const Text(
-                'Blend your Spotify playlists seamlessly',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w400,
-                  color: Colors.white70,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 50),
-              ElevatedButton(
-                onPressed: () => onButtonPressed(),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1DB954),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 40,
-                    vertical: 15,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                  elevation: 10,
-                  shadowColor: Colors.black54,
-                ),
-                child: const Text(
-                  'Authenticate with Spotify',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(28, 24, 28, 24),
+            child: Column(
+              children: [
+                Expanded(
+                  child: Center(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          Image.asset('assets/logo/launcher-foreground.png',
+                              width: 220, excludeFromSemantics: true),
+                          Text('Mixafy',
+                              style: theme.textTheme.displaySmall?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -1)),
+                          const SizedBox(height: 12),
+                          Text(
+                            'Blend your playlists and favourite artists '
+                            'into one fresh mix.',
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w400,
+                                color: colors.onSurfaceVariant),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ],
+                FilledButton.icon(
+                  onPressed: _isLoading ? null : _login,
+                  icon: _isLoading
+                      ? const SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2))
+                      : Image.asset('assets/Spotify_Icon_CMYK_Black.png',
+                          width: 24, excludeFromSemantics: true),
+                  label: Text(
+                      _isLoading ? 'Connecting…' : 'Continue with Spotify'),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Playing a mix needs Spotify Premium.',
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: colors.onSurfaceVariant),
+                ),
+              ],
+            ),
           ),
         ),
       ),

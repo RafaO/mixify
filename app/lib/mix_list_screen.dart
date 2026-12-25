@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:mixafy/database_helper.dart';
 import 'package:mixafy/entities/mix.dart';
+import 'package:mixafy/theme.dart';
+import 'package:mixafy/widgets/cover_art.dart';
+import 'package:mixafy/widgets/message_view.dart';
 
 class MixListScreen extends StatefulWidget {
   final List<Mix> mixes;
-  final Function(Mix) onMixSelected;
+  final ValueChanged<Mix> onMixSelected;
 
   const MixListScreen({
     super.key,
@@ -13,171 +16,134 @@ class MixListScreen extends StatefulWidget {
   });
 
   @override
-  MixListScreenState createState() => MixListScreenState();
+  State<MixListScreen> createState() => _MixListScreenState();
 }
 
-class MixListScreenState extends State<MixListScreen> {
-  List<Mix> mixes = [];
+class _MixListScreenState extends State<MixListScreen> {
+  late final List<Mix> _mixes = List.of(widget.mixes);
 
-  @override
-  void initState() {
-    super.initState();
-    mixes = List.from(widget.mixes);
-  }
-
-  Future<void> _deleteMix(Mix mix) async {
-    final confirm = await showDialog<bool>(
+  Future<void> _delete(Mix mix) async {
+    final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        title: const Row(
-          children: [
-            Icon(Icons.warning, color: Colors.red),
-            SizedBox(width: 10),
-            Text('Delete Mix'),
-          ],
-        ),
-        content: const Text(
-          'Are you sure you want to delete this mix? This action cannot be undone.',
-          style: TextStyle(fontSize: 16),
-        ),
+        title: const Text('Delete this mix?'),
+        content: Text('"${mix.mixName}" will be removed from your saved mixes. '
+            'Your Spotify playlists will not change.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
             child: const Text('Cancel'),
           ),
           TextButton(
+            style: TextButton.styleFrom(
+                foregroundColor: Theme.of(context).colorScheme.error),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete',
-                style: TextStyle(fontWeight: FontWeight.bold)),
+            child: const Text('Delete'),
           ),
         ],
       ),
     );
+    if (confirmed != true) return;
 
-    if (confirm == true) {
-      final db = DatabaseHelper();
-      final success = await db.deleteMix(mix.mixName);
-      if (success) {
-        setState(() {
-          mixes.remove(mix);
-        });
-      } else {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Failed to delete mix'),
-              backgroundColor: Colors.red,
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-        }
-      }
+    final deleted = await DatabaseHelper().deleteMix(mix.mixName);
+    if (!mounted) return;
+    if (deleted) {
+      setState(() => _mixes.remove(mix));
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Couldn't delete the mix")));
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Saved Mixes'),
-      ),
-      body: mixes.isEmpty
-          ? const Center(
-              child: Text(
-                'No saved mixes yet!',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
-              ),
+      appBar: AppBar(titleSpacing: 0, title: const Text('Saved mixes')),
+      body: _mixes.isEmpty
+          ? const MessageView(
+              icon: Icons.bookmark_border_rounded,
+              title: 'No saved mixes yet',
+              message: 'Create a mix, then tap the bookmark to keep it here.',
             )
-          : ListView.builder(
-              itemCount: mixes.length,
-              padding: const EdgeInsets.all(10),
+          : ListView.separated(
+              padding: const EdgeInsets.all(screenPadding),
+              itemCount: _mixes.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
-                final mix = mixes[index];
-
-                return Card(
-                  elevation: 4,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15)),
-                  margin: const EdgeInsets.symmetric(vertical: 8),
-                  child: ExpansionTile(
-                    tilePadding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 10),
-                    childrenPadding: const EdgeInsets.only(bottom: 10),
-                    title: Text(
-                      mix.mixName,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.bold, fontSize: 18),
-                    ),
-                    subtitle: Text(
-                      'Songs added in the last: ${mix.timeRange}',
-                      style: const TextStyle(fontSize: 14, color: Colors.grey),
-                    ),
-                    trailing: Wrap(
-                      spacing: 5,
-                      children: [
-                        IconButton(
-                          icon:
-                              const Icon(Icons.play_arrow, color: Colors.green),
-                          onPressed: () {
-                            Navigator.of(context).pop();
-                            widget.onMixSelected(mix);
-                          },
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.delete),
-                          onPressed: () => _deleteMix(mix),
-                        ),
-                      ],
-                    ),
-                    children: [
-                      if (mix.includeSavedTracks)
-                        ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 20, vertical: 5),
-                          leading: SizedBox(
-                            width: 50,
-                            height: 50,
-                            child: Icon(
-                              Icons.favorite,
-                              color: Colors.green,
-                              size: 40,
-                            ),
-                          ),
-                          title: const Text(
-                            'Your Liked Songs',
-                            style: TextStyle(
-                                fontSize: 16, fontWeight: FontWeight.w500),
-                          ),
-                        ),
-                      ...mix.items.map((playlist) {
-                        return ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 20, vertical: 5),
-                          leading: ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: playlist.imageUrl != null
-                                ? Image.network(
-                                    playlist.imageUrl!,
-                                    width: 50,
-                                    height: 50,
-                                    fit: BoxFit.cover,
-                                  )
-                                : const Icon(Icons.music_note,
-                                    size: 40, color: Colors.grey),
-                          ),
-                          title: Text(
-                            playlist.name,
-                            style: const TextStyle(
-                                fontSize: 16, fontWeight: FontWeight.w500),
-                          ),
-                        );
-                      }),
-                    ],
-                  ),
+                final mix = _mixes[index];
+                return _MixTile(
+                  mix: mix,
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    widget.onMixSelected(mix);
+                  },
+                  onDelete: () => _delete(mix),
                 );
               },
             ),
+    );
+  }
+}
+
+class _MixTile extends StatelessWidget {
+  final Mix mix;
+  final VoidCallback onTap;
+  final VoidCallback onDelete;
+
+  const _MixTile(
+      {required this.mix, required this.onTap, required this.onDelete});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodyMedium
+        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final sources = [
+      if (mix.includeSavedTracks) 'Liked songs',
+      for (final item in mix.items) item.name,
+    ].join(', ');
+    return Card(
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
+          child: Row(
+            children: [
+              SizedBox.square(
+                dimension: 64,
+                child: CoverArt(
+                  mix.items.firstOrNull?.imageUrl,
+                  placeholder: Icons.favorite_rounded,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(mix.mixName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 2),
+                    Text(sources,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: muted),
+                    Text('Songs ${mix.timeRange.description}', style: muted),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'Delete ${mix.mixName}',
+                icon: const Icon(Icons.delete_outline_rounded),
+                color: theme.colorScheme.onSurfaceVariant,
+                onPressed: onDelete,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

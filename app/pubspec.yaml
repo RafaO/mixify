@@ -78,6 +78,7 @@ flutter:
   assets:
    - .env
    - assets/background.jpeg
+   - assets/logo/launcher-foreground.png
    - assets/Spotify_Icon_CMYK_Black.png
    - assets/Spotify_Primary_Logo_RGB_Green.png
   #   - images/a_dot_burr.jpeg
