@@ -1,6 +1,6 @@
 # Mixafy
 
-Mixafy is a software project designed to enable Spotify users to blend songs from different sources such as their favourite playlists or artists.
+Mixafy is a software project designed to enable Spotify users to blend songs from different sources such as their favourite playlists or artists. Playing a mix needs a Spotify Premium account.
 
 If you want to check the app, please visit https://mixafy.com
 
