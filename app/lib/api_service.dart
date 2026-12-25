@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:mixafy/entities/artist.dart';
+import 'package:mixafy/entities/spotify_device.dart';
 import 'package:mixafy/entities/spotify_playlist.dart';
 import 'package:mixafy/entities/spotify_song.dart';
 import 'package:mixafy/entities/time_range.dart';
@@ -145,21 +146,20 @@ class APIService {
     return songsMixer.mix(songsByItem, itemsPercentage, fallbackSongsByItem);
   }
 
-  Future<String> getActiveDevice() async {
-    try {
-      final response = await _dio.get('/v1/me/player/devices');
-      if (response.statusCode == 200) {
-        List<dynamic> devices = response.data['devices'];
-        final activeDevice = devices.firstWhere(
-          (device) => device['is_active'] == true,
-          orElse: () => null,
-        );
-        return activeDevice?['id'] ?? '';
-      }
-    } catch (e) {
-      debugPrint("Error fetching active device: ${e.toString()}");
-    }
-    return '';
+  /// The devices that accept Web API commands. Throws if the request fails.
+  Future<List<SpotifyDevice>> getDevices() async {
+    final response = await _dio.get('/v1/me/player/devices');
+    final List<dynamic> devices = response.data['devices'];
+    return devices
+        .where((device) =>
+            device['id'] != null && device['is_restricted'] != true)
+        .map((device) => SpotifyDevice(
+              device['id'],
+              name: device['name'] ?? '',
+              type: device['type'] ?? '',
+              isActive: device['is_active'] == true,
+            ))
+        .toList();
   }
 
   Future<PlaylistSongs> _fetchSongsFromPlaylist(

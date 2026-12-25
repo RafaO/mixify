@@ -198,13 +198,15 @@ class _ItemsGridState extends State<ItemsGrid> {
                   }
                 } catch (e) {
                   debugPrint("Error playing mix: \n${e.toString()}");
+                  // The session expired: the app already went back to login,
+                  // which also closed the progress dialog.
+                  if (e is DioException && e.response?.statusCode == 401) {
+                    return;
+                  }
                   if (context.mounted) Navigator.of(context).pop();
                   await Future.delayed(const Duration(milliseconds: 100));
                   if (!context.mounted) return;
-                  if (e is DioException &&
-                      e.response?.statusCode == 403 &&
-                      e.response?.data["error"]["reason"] ==
-                          "PREMIUM_REQUIRED") {
+                  if (isPremiumRequired(e)) {
                     debugPrint("premium required");
                     showMixafyDialog(
                       context: context,
@@ -215,7 +217,7 @@ class _ItemsGridState extends State<ItemsGrid> {
                     showMixafyDialog(
                       context: context,
                       title: 'Could not start',
-                      message: 'There was a problem playing your mix',
+                      message: describePlaybackError(e),
                     );
                   }
                 } finally {
