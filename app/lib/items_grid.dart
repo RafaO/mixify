@@ -6,6 +6,7 @@ import 'package:mixafy/entities/selectable_item.dart';
 import 'package:mixafy/entities/time_range.dart';
 import 'package:mixafy/item_card.dart';
 import 'package:mixafy/items_selector.dart';
+import 'package:mixafy/l10n/app_localizations.dart';
 import 'package:mixafy/mix_list_screen.dart';
 import 'package:mixafy/save_mix.dart';
 import 'package:mixafy/spotify_helper.dart';
@@ -39,18 +40,19 @@ class _ItemsGridState extends State<ItemsGrid> {
 
   bool get _canPlay => _sourceCount > 0 && !_isStarting;
 
-  String get _summary =>
-      '$_sourceCount ${_sourceCount == 1 ? 'source' : 'sources'}'
-      ' · ${_timeRange.description}';
+  String _summary(AppLocalizations l10n) =>
+      l10n.mixSummary(_sourceCount, _timeRange.description(l10n));
 
   Future<void> _play() async {
+    final l10n = AppLocalizations.of(context);
     setState(() => _isStarting = true);
     try {
-      final result = await SpotifyHelper(apiService: widget.apiService)
-          .playMix(_items, _timeRange, _includeSavedTracks);
+      final result =
+          await SpotifyHelper(apiService: widget.apiService, l10n: l10n)
+              .playMix(_items, _timeRange, _includeSavedTracks);
       if (!mounted) return;
       if (result.isSuccess) {
-        _showMessage('Your mix is playing on Spotify. Enjoy!');
+        _showMessage(l10n.mixPlaying);
       } else {
         _showError(result.error!);
       }
@@ -61,11 +63,11 @@ class _ItemsGridState extends State<ItemsGrid> {
       if (isPremiumRequired(e)) {
         showMixafyDialog(
           context: context,
-          title: 'Premium required',
-          message: 'Spotify only lets Premium accounts play a mix.',
+          title: l10n.premiumRequiredTitle,
+          message: l10n.premiumRequiredMessage,
         );
       } else {
-        _showError(describePlaybackError(e));
+        _showError(describePlaybackError(e, l10n));
       }
     } finally {
       if (mounted) setState(() => _isStarting = false);
@@ -73,7 +75,8 @@ class _ItemsGridState extends State<ItemsGrid> {
   }
 
   Future<void> _save() async {
-    final name = await askMixName(context, summary: _summary);
+    final l10n = AppLocalizations.of(context);
+    final name = await askMixName(context, summary: _summary(l10n));
     if (name == null) return;
     try {
       await Mix(
@@ -84,11 +87,11 @@ class _ItemsGridState extends State<ItemsGrid> {
         includeSavedTracks: _includeSavedTracks,
         timeRange: _timeRange,
       ).save();
-      if (mounted) _showMessage('"$name" is saved');
+      if (mounted) _showMessage(l10n.mixSaved(name));
     } catch (e, s) {
       debugPrint("Error saving mix: $e");
       FirebaseCrashlytics.instance.recordError(e, s);
-      if (mounted) _showMessage("Couldn't save the mix");
+      if (mounted) _showMessage(l10n.saveMixError);
     }
   }
 
@@ -122,21 +125,24 @@ class _ItemsGridState extends State<ItemsGrid> {
     ..showSnackBar(SnackBar(content: Text(text)));
 
   void _showError(String message) => showMixafyDialog(
-      context: context, title: "Couldn't start your mix", message: message);
+      context: context,
+      title: AppLocalizations.of(context).playErrorTitle,
+      message: message);
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Mixafy'),
         actions: [
           IconButton(
-            tooltip: 'Save this mix',
+            tooltip: l10n.saveMixTitle,
             icon: const Icon(Icons.bookmark_add_outlined),
             onPressed: _canPlay ? _save : null,
           ),
           IconButton(
-            tooltip: 'Saved mixes',
+            tooltip: l10n.savedMixes,
             icon: const Icon(Icons.library_music_outlined),
             onPressed: _isStarting ? null : _openSavedMixes,
           ),
@@ -152,7 +158,7 @@ class _ItemsGridState extends State<ItemsGrid> {
         ),
       ),
       bottomNavigationBar: _PlayBar(
-        summary: _sourceCount == 0 ? null : _summary,
+        summary: _sourceCount == 0 ? null : _summary(l10n),
         isStarting: _isStarting,
         onPlay: _canPlay ? _play : null,
       ),
@@ -160,6 +166,7 @@ class _ItemsGridState extends State<ItemsGrid> {
   }
 
   Widget _buildContent(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return CustomScrollView(
       slivers: [
@@ -170,7 +177,7 @@ class _ItemsGridState extends State<ItemsGrid> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                     screenPadding, 12, screenPadding, 10),
-                child: Text('Songs added within',
+                child: Text(l10n.timeRangeTitle,
                     style: theme.textTheme.titleMedium),
               ),
               SingleChildScrollView(
@@ -181,7 +188,7 @@ class _ItemsGridState extends State<ItemsGrid> {
                   children: [
                     for (final range in _timeRanges)
                       ChoiceChip(
-                        label: Text(range.toString()),
+                        label: Text(range.label(l10n)),
                         selected: range == _timeRange,
                         onSelected: (_) => setState(() => _timeRange = range),
                       ),
@@ -195,8 +202,8 @@ class _ItemsGridState extends State<ItemsGrid> {
                   child: SwitchListTile(
                     secondary: Icon(Icons.favorite_rounded,
                         color: theme.colorScheme.primary),
-                    title: const Text('Include your liked songs',
-                        style: TextStyle(fontWeight: FontWeight.w600)),
+                    title: Text(l10n.includeLikedSongs,
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
                     value: _includeSavedTracks,
                     onChanged: (value) =>
                         setState(() => _includeSavedTracks = value),
@@ -208,7 +215,7 @@ class _ItemsGridState extends State<ItemsGrid> {
                   padding: const EdgeInsets.fromLTRB(
                       screenPadding, 24, screenPadding, 12),
                   child:
-                      Text('In your mix', style: theme.textTheme.titleMedium),
+                      Text(l10n.inYourMix, style: theme.textTheme.titleMedium),
                 ),
             ],
           ),
@@ -218,9 +225,9 @@ class _ItemsGridState extends State<ItemsGrid> {
             hasScrollBody: false,
             child: MessageView(
               icon: Icons.queue_music_rounded,
-              title: 'Start your mix',
-              message: 'Add playlists and artists, and we will blend them.',
-              actionLabel: 'Add music',
+              title: l10n.emptyMixTitle,
+              message: l10n.emptyMixMessage,
+              actionLabel: l10n.addMusic,
               onAction: _openSelector,
             ),
           )
@@ -270,8 +277,9 @@ class _AddCard extends StatelessWidget {
           children: [
             Icon(Icons.add_rounded, size: 36, color: colors.primary),
             const SizedBox(height: 4),
-            const Text('Add music',
-                style: TextStyle(fontWeight: FontWeight.w600)),
+            Text(AppLocalizations.of(context).addMusic,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontWeight: FontWeight.w600)),
           ],
         ),
       ),
@@ -290,6 +298,7 @@ class _PlayBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return ColoredBox(
       color: theme.colorScheme.surfaceContainer,
       child: SafeArea(
@@ -302,7 +311,7 @@ class _PlayBar extends StatelessWidget {
             children: [
               if (summary != null) ...[
                 Text(
-                  isStarting ? 'This can take a few seconds' : summary!,
+                  isStarting ? l10n.preparingMixNote : summary!,
                   style: theme.textTheme.bodyMedium
                       ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
@@ -321,8 +330,8 @@ class _PlayBar extends StatelessWidget {
                         opacity:
                             AlwaysStoppedAnimation(onPlay == null ? 0.4 : 1),
                       ),
-                label: Text(
-                    isStarting ? 'Preparing your mix…' : 'Play on Spotify'),
+                label:
+                    Text(isStarting ? l10n.preparingMix : l10n.playOnSpotify),
               ),
             ],
           ),

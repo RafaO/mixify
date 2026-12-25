@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Contacta con Mixafy: preguntas, sugerencias y ayuda.">
+    <meta name="theme-color" content="#070807">
+    <title>Contacto — Mixafy</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="alternate" hreflang="en" href="https://mixafy.com/contact.html">
+    <link rel="alternate" hreflang="es" href="https://mixafy.com/es/contact.html">
+    <link rel="alternate" hreflang="x-default" href="https://mixafy.com/contact.html">
+</head>
+<body>
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <div class="bg-glow" aria-hidden="true"></div>
+
+    <header class="site-header" id="site-header">
+        <nav class="nav" aria-label="Principal">
+            <a class="brand" href="index.html">
+                <svg width="32" height="32" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                    <rect width="64" height="64" rx="16" fill="#111413"/>
+                    <circle cx="26" cy="32" r="14" fill="#1DB954"/>
+                    <circle cx="38" cy="32" r="14" fill="#1ED760" fill-opacity="0.85"/>
+                    <circle cx="32" cy="32" r="5" fill="#111413"/>
+                </svg>
+                Mixafy
+            </a>
+            <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Abrir menú">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 7h16M4 12h16M4 17h16"/>
+                </svg>
+            </button>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="index.html#features">Funciones</a></li>
+                <li><a href="index.html#how-it-works">Cómo funciona</a></li>
+                <li><a href="contact.html">Contacto</a></li>
+                <li><a href="../contact.html" hreflang="en" lang="en">English</a></li>
+                <li><a class="nav-cta" href="index.html#download">Descargar la app</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="main" class="page-main">
+        <div class="wrap">
+            <section class="contact-card">
+                <div class="eyebrow" style="margin-bottom: 18px;"><span class="pulse"></span> Nos encantará leerte</div>
+                <h1>Contacta con Mixafy</h1>
+                <p>¿Tienes preguntas o ideas, o hay algo que no funciona como debería? Escríbenos y te responderemos.</p>
+                <p>
+                    <a class="mail-btn" href="mailto:hello.mixafy@gmail.com">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>
+                        </svg>
+                        hello.mixafy@gmail.com
+                    </a>
+                </p>
+            </section>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap footer-inner">
+            <p>&copy; 2026 Mixafy. Todos los derechos reservados.</p>
+            <div class="footer-links">
+                <a href="privacy.html">Privacidad</a>
+                <a href="contact.html">Contacto</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const header = document.getElementById('site-header');
+        const toggle = document.querySelector('.menu-toggle');
+        const links = document.getElementById('nav-links');
+        const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        toggle.addEventListener('click', () => {
+            const open = links.classList.toggle('is-open');
+            toggle.setAttribute('aria-expanded', String(open));
+        });
+    </script>
+</body>
+</html>

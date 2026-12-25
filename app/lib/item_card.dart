@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mixafy/entities/artist.dart';
 import 'package:mixafy/entities/selectable_item.dart';
+import 'package:mixafy/l10n/app_localizations.dart';
 import 'package:mixafy/widgets/cover_art.dart';
 
 class ItemCard extends StatelessWidget {
@@ -34,7 +35,7 @@ class ItemCard extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Remove ${item.name}',
+                  tooltip: AppLocalizations.of(context).removeItem(item.name),
                   icon: const Icon(Icons.close_rounded, size: 20),
                   color: theme.colorScheme.onSurfaceVariant,
                   onPressed: () => onRemove(item),

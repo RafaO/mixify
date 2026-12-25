@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mixafy/l10n/app_localizations.dart';
 
 class AuthView extends StatefulWidget {
   final Future<void> Function() onButtonPressed;
@@ -22,6 +23,7 @@ class _AuthViewState extends State<AuthView> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: DecoratedBox(
         decoration: BoxDecoration(
@@ -54,8 +56,7 @@ class _AuthViewState extends State<AuthView> {
                                   letterSpacing: -1)),
                           const SizedBox(height: 12),
                           Text(
-                            'Blend your playlists and favourite artists '
-                            'into one fresh mix.',
+                            l10n.loginTagline,
                             textAlign: TextAlign.center,
                             style: theme.textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w400,
@@ -75,11 +76,12 @@ class _AuthViewState extends State<AuthView> {
                       : Image.asset('assets/Spotify_Icon_CMYK_Black.png',
                           width: 24, excludeFromSemantics: true),
                   label: Text(
-                      _isLoading ? 'Connecting…' : 'Continue with Spotify'),
+                      _isLoading ? l10n.loginConnecting : l10n.loginButton),
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Playing a mix needs Spotify Premium.',
+                  l10n.loginPremiumNote,
+                  textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium
                       ?.copyWith(color: colors.onSurfaceVariant),
                 ),

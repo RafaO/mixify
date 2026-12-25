@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mixafy/l10n/app_localizations.dart';
 import 'package:mixafy/theme.dart';
 
 /// Asks for a name. Returns null if the user closes the sheet.
@@ -36,6 +37,7 @@ class _SaveMixSheetState extends State<_SaveMixSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(screenPadding, 0, screenPadding,
           screenPadding + MediaQuery.viewInsetsOf(context).bottom),
@@ -43,7 +45,7 @@ class _SaveMixSheetState extends State<_SaveMixSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Save this mix', style: theme.textTheme.titleLarge),
+          Text(l10n.saveMixTitle, style: theme.textTheme.titleLarge),
           const SizedBox(height: 4),
           Text(widget.summary,
               style: theme.textTheme.bodyMedium
@@ -55,14 +57,14 @@ class _SaveMixSheetState extends State<_SaveMixSheet> {
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _save(),
-            decoration: const InputDecoration(hintText: 'Mix name'),
+            decoration: InputDecoration(hintText: l10n.mixNameHint),
           ),
           const SizedBox(height: 16),
           ListenableBuilder(
             listenable: _name,
             builder: (_, __) => FilledButton(
               onPressed: _name.text.trim().isEmpty ? null : _save,
-              child: const Text('Save'),
+              child: Text(l10n.save),
             ),
           ),
         ],

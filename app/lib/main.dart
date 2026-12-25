@@ -6,6 +6,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:mixafy/api_service.dart';
 import 'package:mixafy/auth_view.dart';
 import 'package:mixafy/items_grid.dart';
+import 'package:mixafy/l10n/app_localizations.dart';
 import 'package:mixafy/songs_mixer.dart';
 import 'package:mixafy/spotify_auth.dart';
 import 'package:mixafy/theme.dart';
@@ -46,6 +47,8 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Mixafy',
       theme: buildAppTheme(),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: const MyHomePage(),
       debugShowCheckedModeBanner: false,
     );
@@ -98,11 +101,11 @@ class _MyHomePageState extends State<MyHomePage> {
       if (e is SpotifyLoginException && e.cancelled) return;
       FirebaseCrashlytics.instance.recordError(e, s);
       if (mounted) {
+        final l10n = AppLocalizations.of(context);
         showMixafyDialog(
           context: context,
-          title: "Couldn't log in",
-          message: "We couldn't log you in to Spotify. "
-              "Please check your internet connection and try again.",
+          title: l10n.loginErrorTitle,
+          message: l10n.loginErrorMessage,
         );
       }
     } finally {

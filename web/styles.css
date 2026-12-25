@@ -250,6 +250,12 @@ h3 {
   transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
+/* Google's PNG badge has transparent space above and below it. */
+.download-button .play-badge {
+  height: 68px;
+  max-width: none;
+}
+
 .download-button:hover img {
   transform: translateY(-2px);
 }
