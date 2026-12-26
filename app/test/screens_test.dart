@@ -8,6 +8,7 @@ import 'package:mixafy/entities/spotify_playlist.dart';
 import 'package:mixafy/entities/time_range.dart';
 import 'package:mixafy/items_grid.dart';
 import 'package:mixafy/items_selector.dart';
+import 'package:mixafy/l10n/app_localizations.dart';
 import 'package:mixafy/mix_list_screen.dart';
 import 'package:mixafy/theme.dart';
 
@@ -34,12 +35,15 @@ class FakeApi implements APIService {
 
 void main() {
   Future<void> show(WidgetTester tester, Widget screen,
-      {double textScale = 1}) async {
+      {double textScale = 1, Locale locale = const Locale('en')}) async {
     tester.view.physicalSize = const Size(360, 700);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
       theme: buildAppTheme(),
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(textScale)),
@@ -137,14 +141,41 @@ void main() {
 
   testWidgets('fits a small phone with large text', (tester) async {
     // A layout overflow fails the test.
-    await show(tester, AuthView(onButtonPressed: () async {}), textScale: 2);
-    await show(tester, ItemsGrid(apiService: FakeApi()), textScale: 2);
-    await show(
-        tester,
+    for (final locale in AppLocalizations.supportedLocales) {
+      for (final screen in [
+        AuthView(onButtonPressed: () async {}),
+        ItemsGrid(apiService: FakeApi()),
         ItemsSelector(
             apiService: FakeApi(),
             alreadySelectedItems: const [],
             onSelectionChanged: (_) {}),
-        textScale: 2);
+      ]) {
+        await show(tester, screen, textScale: 2, locale: locale);
+      }
+    }
+  });
+
+  testWidgets('speaks Spanish, also for regional variants', (tester) async {
+    await show(tester, ItemsGrid(apiService: FakeApi()),
+        locale: const Locale('es', 'MX'));
+    await tester.tap(find.text('Últimos 3 meses'));
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(find.text('1 fuente · añadidas en los últimos 3 meses'),
+        findsOneWidget);
+
+    await tester.ensureVisible(find.text('Añadir música'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Añadir música'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Gym'));
+    await tester.pumpAndSettle();
+    expect(find.text('Listo · 1 seleccionado'), findsOneWidget);
+  });
+
+  testWidgets('uses English for other languages', (tester) async {
+    await show(tester, ItemsGrid(apiService: FakeApi()),
+        locale: const Locale('fr'));
+    expect(find.text('Play on Spotify'), findsOneWidget);
   });
 }

@@ -1,10 +1,12 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mixafy/api_service.dart';
 import 'package:mixafy/entities/selectable_item.dart';
 import 'package:mixafy/entities/spotify_device.dart';
 import 'package:mixafy/entities/spotify_song.dart';
 import 'package:mixafy/entities/time_range.dart';
+import 'package:mixafy/l10n/app_localizations.dart';
 import 'package:mixafy/spotify_helper.dart';
 import 'package:mixafy/spotify_waker.dart';
 
@@ -86,9 +88,14 @@ class FakeWaker implements SpotifyWaker {
 }
 
 void main() {
-  Future<Result<void>> play(FakeApi api, FakeWaker waker) =>
-      SpotifyHelper(apiService: api, waker: waker, pollInterval: Duration.zero)
-          .playMix([], TimeRange.oneMonth(), true);
+  final l10n = lookupAppLocalizations(const Locale('en'));
+
+  Future<Result<void>> play(FakeApi api, FakeWaker waker) => SpotifyHelper(
+          apiService: api,
+          l10n: l10n,
+          waker: waker,
+          pollInterval: Duration.zero)
+      .playMix([], TimeRange.oneMonth(), true);
 
   test('plays on the active device without waking Spotify', () async {
     final api = FakeApi([
@@ -201,13 +208,15 @@ void main() {
     final premium = httpError(403, {
       'error': {'reason': 'PREMIUM_REQUIRED'}
     });
-    expect(describePlaybackError(scope), contains('Insufficient client scope'));
+    expect(describePlaybackError(scope, l10n),
+        contains('Insufficient client scope'));
     expect(isPremiumRequired(scope), isFalse);
     expect(isPremiumRequired(premium), isTrue);
     expect(isPremiumRequired(httpError(403, 'plain text')), isFalse);
-    expect(describePlaybackError(httpError(502, '')), contains('502'));
+    expect(describePlaybackError(httpError(502, ''), l10n), contains('502'));
     expect(
-        describePlaybackError(DioException(requestOptions: RequestOptions())),
+        describePlaybackError(
+            DioException(requestOptions: RequestOptions()), l10n),
         contains('internet'));
   });
 }

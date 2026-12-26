@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mixafy/database_helper.dart';
 import 'package:mixafy/entities/artist.dart';
 import 'package:mixafy/entities/mix.dart';
+import 'package:mixafy/l10n/app_localizations.dart';
 import 'package:mixafy/theme.dart';
 import 'package:mixafy/widgets/cover_art.dart';
 import 'package:mixafy/widgets/message_view.dart';
@@ -24,22 +25,22 @@ class _MixListScreenState extends State<MixListScreen> {
   late final List<Mix> _mixes = List.of(widget.mixes);
 
   Future<void> _delete(Mix mix) async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete this mix?'),
-        content: Text('"${mix.mixName}" will be removed from your saved mixes. '
-            'Your Spotify playlists will not change.'),
+        title: Text(l10n.deleteMixTitle),
+        content: Text(l10n.deleteMixMessage(mix.mixName)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             style: TextButton.styleFrom(
                 foregroundColor: Theme.of(context).colorScheme.error),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(l10n.delete),
           ),
         ],
       ),
@@ -51,20 +52,21 @@ class _MixListScreenState extends State<MixListScreen> {
     if (deleted) {
       setState(() => _mixes.remove(mix));
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Couldn't delete the mix")));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.deleteMixError)));
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(titleSpacing: 0, title: const Text('Saved mixes')),
+      appBar: AppBar(titleSpacing: 0, title: Text(l10n.savedMixes)),
       body: _mixes.isEmpty
-          ? const MessageView(
+          ? MessageView(
               icon: Icons.bookmark_border_rounded,
-              title: 'No saved mixes yet',
-              message: 'Create a mix, then tap the bookmark to keep it here.',
+              title: l10n.noSavedMixesTitle,
+              message: l10n.noSavedMixesMessage,
             )
           : ListView.separated(
               padding: const EdgeInsets.all(screenPadding),
@@ -97,10 +99,11 @@ class _MixTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final muted = theme.textTheme.bodyMedium
         ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final sources = [
-      if (mix.includeSavedTracks) 'Liked songs',
+      if (mix.includeSavedTracks) l10n.likedSongs,
       for (final item in mix.items) item.name,
     ].join(', ');
     return Card(
@@ -132,12 +135,14 @@ class _MixTile extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: muted),
-                    Text('Songs ${mix.timeRange.description}', style: muted),
+                    Text(
+                        l10n.savedMixTimeRange(mix.timeRange.description(l10n)),
+                        style: muted),
                   ],
                 ),
               ),
               IconButton(
-                tooltip: 'Delete ${mix.mixName}',
+                tooltip: l10n.deleteMixTooltip(mix.mixName),
                 icon: const Icon(Icons.delete_outline_rounded),
                 color: theme.colorScheme.onSurfaceVariant,
                 onPressed: onDelete,

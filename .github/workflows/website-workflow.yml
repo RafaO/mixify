@@ -1,0 +1,30 @@
+name: Mixafy website release
+
+on:
+  push:
+    branches:
+      - main
+  # Allows a new deploy from the Actions tab.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Two deploys at the same time could publish the older version last.
+concurrency:
+  group: website
+
+jobs:
+  deploy:
+    # A manual run can start from any branch. Only main goes live.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Publishes the web folder to https://mixafy.com. See web/readme.md.
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: mixafy-5fb57
+          channelId: live

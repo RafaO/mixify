@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Mixafy combina tus playlists, artistas y canciones que te gustan de Spotify en un solo mix. Elige el periodo de tiempo y reprodúcelo en cualquier dispositivo con Spotify.">
+    <meta name="theme-color" content="#070807">
+    <meta property="og:title" content="Mixafy — Mezclador de playlists de Spotify">
+    <meta property="og:description" content="Combina playlists, artistas y canciones que te gustan en un solo mix. Reprodúcelo donde suene Spotify.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://mixafy.com/es/">
+    <title>Mixafy — Mezcla tus playlists de Spotify</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="alternate" hreflang="en" href="https://mixafy.com/">
+    <link rel="alternate" hreflang="es" href="https://mixafy.com/es/">
+    <link rel="alternate" hreflang="x-default" href="https://mixafy.com/">
+</head>
+<body>
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <div class="bg-glow" aria-hidden="true"></div>
+
+    <header class="site-header" id="site-header">
+        <nav class="nav" aria-label="Principal">
+            <a class="brand" href="index.html">
+                <svg width="32" height="32" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                    <rect width="64" height="64" rx="16" fill="#111413"/>
+                    <circle cx="26" cy="32" r="14" fill="#1DB954"/>
+                    <circle cx="38" cy="32" r="14" fill="#1ED760" fill-opacity="0.85"/>
+                    <circle cx="32" cy="32" r="5" fill="#111413"/>
+                </svg>
+                Mixafy
+            </a>
+            <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Abrir menú">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 7h16M4 12h16M4 17h16"/>
+                </svg>
+            </button>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="#features">Funciones</a></li>
+                <li><a href="#how-it-works">Cómo funciona</a></li>
+                <li><a href="contact.html">Contacto</a></li>
+                <li><a href="../index.html" hreflang="en" lang="en">English</a></li>
+                <li><a class="nav-cta" href="#download">Descargar la app</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="main">
+        <div class="wrap">
+            <section class="hero">
+                <div>
+                    <div class="eyebrow"><span class="pulse"></span> Mezclador de playlists de Spotify</div>
+                    <h1>Todos tus estilos en <span>un solo mix</span></h1>
+                    <p class="hero-copy">
+                        Mixafy reúne tus playlists, artistas y canciones que te gustan en un solo mix,
+                        filtrado por la fecha en que las guardaste y listo para sonar en cualquier dispositivo con Spotify.
+                    </p>
+                    <div class="download-buttons">
+                        <a class="download-button" href="https://apps.apple.com/app/mixafy/id6741485920" target="_blank" rel="noopener">
+                            <img src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/es-es?size=250x83&amp;releaseDate=1250467200"
+                                alt="Consíguelo en el App Store">
+                        </a>
+                        <a class="download-button" href="https://play.google.com/store/apps/details?id=com.keller.mixafy&amp;hl=es" target="_blank" rel="noopener">
+                            <img src="https://play.google.com/intl/en_us/badges/static/images/badges/es_badge_web_generic.png" class="play-badge"
+                                alt="Disponible en Google Play">
+                        </a>
+                    </div>
+                    <p class="hero-note">Gratis en iOS y Android. Reproducir un mix requiere Spotify Premium.</p>
+                </div>
+
+                <div class="hero-visual" aria-hidden="true">
+                    <div class="orb orb-1"></div>
+                    <div class="orb orb-2"></div>
+
+                    <div class="float-card float-1">
+                        <div class="cover" style="background: linear-gradient(135deg, #1ed760, #0b3d22);"></div>
+                        <div>
+                            <strong>Workout Hits</strong>
+                            <span>Playlist · 84 canciones</span>
+                        </div>
+                    </div>
+                    <div class="float-card float-2">
+                        <div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                        <div>
+                            <strong>Mezclando</strong>
+                            <span>3 fuentes combinadas</span>
+                        </div>
+                    </div>
+                    <div class="float-card float-3">
+                        <div class="cover" style="background: linear-gradient(135deg, #7c5cff, #1a1333);"></div>
+                        <div>
+                            <strong>Late Night Jazz</strong>
+                            <span>Artista · últimos 3 meses</span>
+                        </div>
+                    </div>
+
+                    <div class="phone">
+                        <div class="phone-notch"></div>
+                        <div class="phone-appbar">Mixafy</div>
+                        <div class="phone-body">
+                            <p class="phone-caption">Canciones añadidas en…</p>
+                            <div class="chips">
+                                <div class="chip">1M</div>
+                                <div class="chip is-active">3M</div>
+                                <div class="chip">1A</div>
+                                <div class="chip">Todo</div>
+                            </div>
+                            <div class="liked">♥ Incluir las canciones que te gustan</div>
+                            <div class="playlist">
+                                <div class="cover" style="background: linear-gradient(135deg, #ff5d73, #3a0d18);"></div>
+                                <div>
+                                    <strong>Friday Mix</strong>
+                                    <span>Playlist</span>
+                                </div>
+                            </div>
+                            <div class="playlist">
+                                <div class="cover" style="background: linear-gradient(135deg, #1ed760, #0b3d22);"></div>
+                                <div>
+                                    <strong>Workout Hits</strong>
+                                    <span>Playlist</span>
+                                </div>
+                            </div>
+                            <div class="playlist">
+                                <div class="cover" style="background: linear-gradient(135deg, #7c5cff, #1a1333);"></div>
+                                <div>
+                                    <strong>Late Night Jazz</strong>
+                                    <span>Artista</span>
+                                </div>
+                            </div>
+                            <div class="play-fab">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <section class="section" id="features">
+            <div class="wrap">
+                <div class="section-head">
+                    <h2>Hecho para tu forma de escuchar</h2>
+                    <p>Deja de saltar de una playlist a otra. Mixafy las une para que la siguiente canción siga siendo muy tuya.</p>
+                </div>
+                <div class="features">
+                    <article class="feature">
+                        <div class="icon-wrap">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5"/>
+                            </svg>
+                        </div>
+                        <h3>Combina fuentes</h3>
+                        <p>Reúne canciones de playlists, artistas y tus favoritas en un solo mix, en lugar de escuchar las listas de una en una.</p>
+                    </article>
+                    <article class="feature">
+                        <div class="icon-wrap">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+                            </svg>
+                        </div>
+                        <h3>Filtros por fecha</h3>
+                        <p>Mantén tu mix al día. Elige canciones del último mes, de los últimos tres meses o del último año, o inclúyelas todas.</p>
+                    </article>
+                    <article class="feature">
+                        <div class="icon-wrap">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.6-7 10-7 10z"/>
+                            </svg>
+                        </div>
+                        <h3>Con las canciones que te gustan</h3>
+                        <p>Añade tus canciones guardadas para que suenen junto a tus playlists de siempre.</p>
+                    </article>
+                    <article class="feature">
+                        <div class="icon-wrap">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M5 12h14M12 5l7 7-7 7"/>
+                            </svg>
+                        </div>
+                        <h3>Escucha donde quieras</h3>
+                        <p>Dale al play y escucha en Spotify: en el móvil, en tus altavoces o en el dispositivo que ya usas.</p>
+                    </article>
+                    <article class="feature">
+                        <div class="icon-wrap">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M19 21H5a2 2 0 0 1-2-2V7h18v12a2 2 0 0 1-2 2z"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+                            </svg>
+                        </div>
+                        <h3>Guarda tus mixes</h3>
+                        <p>Guarda tus mixes para el viernes noche, el gimnasio o el trayecto al trabajo y recupéralos cuando te apetezca.</p>
+                    </article>
+                    <article class="feature">
+                        <div class="icon-wrap">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12h8M12 8v8"/>
+                            </svg>
+                        </div>
+                        <h3>Spotify, al instante</h3>
+                        <p>Inicia sesión una vez. Mixafy lee tu biblioteca y empieza a mezclar, sin crear más cuentas.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="how-it-works" style="padding-top: 0;">
+            <div class="wrap">
+                <div class="section-head">
+                    <h2>Tres pasos para un aleatorio mejor</h2>
+                    <p>Conéctate, elige qué combinar y deja que Mixafy prepare la cola.</p>
+                </div>
+                <div class="steps">
+                    <article class="step">
+                        <h3>Conecta Spotify</h3>
+                        <p>Inicia sesión con tu cuenta de Spotify para que Mixafy vea las playlists y los artistas que ya sigues.</p>
+                    </article>
+                    <article class="step">
+                        <h3>Elige la mezcla</h3>
+                        <p>Selecciona las fuentes, define un periodo y decide si incluyes las canciones que te gustan.</p>
+                    </article>
+                    <article class="step">
+                        <h3>Dale al play</h3>
+                        <p>Mixafy une las canciones y Spotify las reproduce en cualquier dispositivo conectado.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <div class="wrap">
+            <section class="cta-band" id="download">
+                <h2>¿Todo listo para un mix que mezcla de verdad?</h2>
+                <p>Descarga Mixafy y convierte las playlists que ya tienes en un solo mix sin pausas.</p>
+                <div class="download-buttons" style="justify-content: center;">
+                    <a class="download-button" href="https://apps.apple.com/app/mixafy/id6741485920" target="_blank" rel="noopener">
+                        <img src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/es-es?size=250x83&amp;releaseDate=1250467200"
+                            alt="Consíguelo en el App Store">
+                    </a>
+                    <a class="download-button" href="https://play.google.com/store/apps/details?id=com.keller.mixafy&amp;hl=es" target="_blank" rel="noopener">
+                        <img src="https://play.google.com/intl/en_us/badges/static/images/badges/es_badge_web_generic.png" class="play-badge"
+                            alt="Disponible en Google Play">
+                    </a>
+                </div>
+                <p class="hero-note" style="margin: 18px 0 0;">Reproducir un mix requiere Spotify Premium.</p>
+            </section>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap footer-inner">
+            <p>&copy; 2026 Mixafy. Todos los derechos reservados.</p>
+            <div class="footer-links">
+                <a href="privacy.html">Privacidad</a>
+                <a href="contact.html">Contacto</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const header = document.getElementById('site-header');
+        const toggle = document.querySelector('.menu-toggle');
+        const links = document.getElementById('nav-links');
+
+        const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+
+        toggle.addEventListener('click', () => {
+            const open = links.classList.toggle('is-open');
+            toggle.setAttribute('aria-expanded', String(open));
+            toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+        });
+
+        links.querySelectorAll('a').forEach((link) => {
+            link.addEventListener('click', () => {
+                links.classList.remove('is-open');
+                toggle.setAttribute('aria-expanded', 'false');
+            });
+        });
+    </script>
+</body>
+</html>

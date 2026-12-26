@@ -1,0 +1,153 @@
+{
+  "@@locale": "en",
+  "ok": "OK",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "save": "Save",
+  "tryAgain": "Try again",
+  "loginTagline": "Blend your playlists and favourite artists into one fresh mix.",
+  "loginButton": "Continue with Spotify",
+  "loginConnecting": "Connecting…",
+  "loginPremiumNote": "Playing a mix needs Spotify Premium.",
+  "loginErrorTitle": "Couldn't log in",
+  "loginErrorMessage": "We couldn't log you in to Spotify. Please check your internet connection and try again.",
+  "timeRangeTitle": "Songs added within",
+  "timeRangeLabel": "{range, select, oneMonth{1 month} threeMonths{3 months} oneYear{1 year} other{Any time}}",
+  "@timeRangeLabel": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "timeRangeDescription": "{range, select, oneMonth{added within 1 month} threeMonths{added within 3 months} oneYear{added within 1 year} other{added any time}}",
+  "@timeRangeDescription": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "mixSummary": "{count, plural, =1{1 source} other{{count} sources}} · {timeRange}",
+  "@mixSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "timeRange": {
+        "type": "String"
+      }
+    }
+  },
+  "savedMixTimeRange": "Songs {timeRange}",
+  "@savedMixTimeRange": {
+    "placeholders": {
+      "timeRange": {
+        "type": "String"
+      }
+    }
+  },
+  "includeLikedSongs": "Include your liked songs",
+  "likedSongs": "Liked songs",
+  "inYourMix": "In your mix",
+  "emptyMixTitle": "Start your mix",
+  "emptyMixMessage": "Add playlists and artists, and we will blend them.",
+  "addMusic": "Add music",
+  "removeItem": "Remove {name}",
+  "@removeItem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playOnSpotify": "Play on Spotify",
+  "preparingMix": "Preparing your mix…",
+  "preparingMixNote": "This can take a few seconds",
+  "mixPlaying": "Your mix is playing on Spotify. Enjoy!",
+  "premiumRequiredTitle": "Premium required",
+  "premiumRequiredMessage": "Spotify only lets Premium accounts play a mix.",
+  "playErrorTitle": "Couldn't start your mix",
+  "playErrorGeneric": "There was a problem playing your mix",
+  "playErrorCode": "There was a problem playing your mix (error {code})",
+  "@playErrorCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "playErrorDetails": "There was a problem playing your mix: {details} (error {code})",
+  "@playErrorDetails": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "playErrorOffline": "We couldn't reach Spotify. Please check your internet connection.",
+  "playErrorNoSongs": "It seems we couldn't find songs matching your criteria. Please, review them and try again.",
+  "playErrorNoDevice": "We couldn't reach Spotify. Please open the Spotify app and try again.",
+  "saveMixTitle": "Save this mix",
+  "mixNameHint": "Mix name",
+  "mixSaved": "\"{name}\" is saved",
+  "@mixSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "saveMixError": "Couldn't save the mix",
+  "savedMixes": "Saved mixes",
+  "noSavedMixesTitle": "No saved mixes yet",
+  "noSavedMixesMessage": "Create a mix, then tap the bookmark to keep it here.",
+  "deleteMixTitle": "Delete this mix?",
+  "deleteMixMessage": "\"{name}\" will be removed from your saved mixes. Your Spotify playlists will not change.",
+  "@deleteMixMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteMixTooltip": "Delete {name}",
+  "@deleteMixTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteMixError": "Couldn't delete the mix",
+  "selectorTitle": "Add to your mix",
+  "playlists": "Playlists",
+  "artists": "Artists",
+  "searchPlaylists": "Search your playlists",
+  "searchArtists": "Search your artists",
+  "noPlaylists": "Playlists you create or follow appear here.",
+  "noArtists": "Follow artists on Spotify to see them here.",
+  "selectorDone": "{count, plural, =0{Done} other{Done · {count} selected}}",
+  "@selectorDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearSearch": "Clear search",
+  "listErrorTitle": "Couldn't load this list",
+  "listErrorMessage": "Check your internet connection and try again.",
+  "noResultsTitle": "Nothing here",
+  "noResults": "No results for \"{query}\".",
+  "@noResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  }
+}

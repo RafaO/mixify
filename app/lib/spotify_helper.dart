@@ -7,6 +7,7 @@ import 'package:mixafy/entities/selectable_item.dart';
 import 'package:mixafy/entities/spotify_device.dart';
 import 'package:mixafy/entities/spotify_song.dart';
 import 'package:mixafy/entities/time_range.dart';
+import 'package:mixafy/l10n/app_localizations.dart';
 import 'package:mixafy/spotify_auth.dart';
 import 'package:mixafy/spotify_waker.dart';
 
@@ -22,20 +23,17 @@ class Result<T> {
 }
 
 /// Turns a failed request into a message for the user.
-String describePlaybackError(Object error) {
-  const fallback = 'There was a problem playing your mix';
-  if (error is! DioException) return fallback;
+String describePlaybackError(Object error, AppLocalizations l10n) {
+  if (error is! DioException) return l10n.playErrorGeneric;
 
   final response = error.response;
-  if (response == null) {
-    return "We couldn't reach Spotify. Please check your internet connection.";
-  }
+  if (response == null) return l10n.playErrorOffline;
   final data = response.data;
   final details = data is Map ? data['error'] : null;
   final message = details is Map ? details['message'] : null;
   return message == null
-      ? '$fallback (error ${response.statusCode})'
-      : '$fallback: $message (error ${response.statusCode})';
+      ? l10n.playErrorCode('${response.statusCode}')
+      : l10n.playErrorDetails('$message', '${response.statusCode}');
 }
 
 /// Whether the app went back to login because of [error].
@@ -53,6 +51,7 @@ bool isPremiumRequired(Object error) {
 
 class SpotifyHelper {
   final APIService _apiService;
+  final AppLocalizations _l10n;
   final SpotifyWaker _waker;
   final Duration _pollInterval;
 
@@ -63,9 +62,11 @@ class SpotifyHelper {
 
   SpotifyHelper({
     required APIService apiService,
+    required AppLocalizations l10n,
     SpotifyWaker? waker,
     Duration pollInterval = const Duration(milliseconds: 500),
   })  : _apiService = apiService,
+        _l10n = l10n,
         _waker = waker ?? AppRemoteSpotifyWaker(),
         _pollInterval = pollInterval;
 
@@ -96,10 +97,7 @@ class SpotifyHelper {
 
     if (listOfSongs.isEmpty) {
       debugPrint("No songs found in the playlists.");
-      return Result.failure(
-        "It seems we couldn't find songs matching your criteria."
-        " Please, review them and try again.",
-      );
+      return Result.failure(_l10n.playErrorNoSongs);
     }
 
     // Shuffle the list of songs
@@ -109,9 +107,7 @@ class SpotifyHelper {
       final device = await _findDevice(listOfSongs.first);
       if (device == null) {
         debugPrint("No device found.");
-        return Result.failure(
-          "We couldn't reach Spotify. Please open the Spotify app and try again.",
-        );
+        return Result.failure(_l10n.playErrorNoDevice);
       }
       await _startPlayback(device.id, listOfSongs);
     } finally {

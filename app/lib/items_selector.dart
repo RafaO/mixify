@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mixafy/api_service.dart';
 import 'package:mixafy/entities/artist.dart';
 import 'package:mixafy/entities/selectable_item.dart';
+import 'package:mixafy/l10n/app_localizations.dart';
 import 'package:mixafy/theme.dart';
 import 'package:mixafy/widgets/cover_art.dart';
 import 'package:mixafy/widgets/message_view.dart';
@@ -35,12 +36,13 @@ class _ItemsSelectorState extends State<ItemsSelector> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return DefaultTabController(
       length: 2,
       child: Scaffold(
         appBar: AppBar(
           titleSpacing: 0,
-          title: const Text('Add to your mix'),
+          title: Text(l10n.selectorTitle),
           actions: [
             Padding(
               padding: const EdgeInsets.only(right: screenPadding),
@@ -48,8 +50,8 @@ class _ItemsSelectorState extends State<ItemsSelector> {
                   height: 28, semanticLabel: 'Spotify'),
             ),
           ],
-          bottom: const TabBar(
-            tabs: [Tab(text: 'Playlists'), Tab(text: 'Artists')],
+          bottom: TabBar(
+            tabs: [Tab(text: l10n.playlists), Tab(text: l10n.artists)],
           ),
         ),
         body: TabBarView(
@@ -58,15 +60,15 @@ class _ItemsSelectorState extends State<ItemsSelector> {
               fetchItems: widget.apiService.fetchPlaylists,
               selectedItems: _selected,
               onToggleSelection: _toggle,
-              searchHint: 'Search your playlists',
-              emptyMessage: 'Playlists you create or follow appear here.',
+              searchHint: l10n.searchPlaylists,
+              emptyMessage: l10n.noPlaylists,
             ),
             SelectableList(
               fetchItems: widget.apiService.getUserSavedArtists,
               selectedItems: _selected,
               onToggleSelection: _toggle,
-              searchHint: 'Search your artists',
-              emptyMessage: 'Follow artists on Spotify to see them here.',
+              searchHint: l10n.searchArtists,
+              emptyMessage: l10n.noArtists,
             ),
           ],
         ),
@@ -75,9 +77,7 @@ class _ItemsSelectorState extends State<ItemsSelector> {
               screenPadding, 8, screenPadding, screenPadding),
           child: FilledButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(_selected.isEmpty
-                ? 'Done'
-                : 'Done · ${_selected.length} selected'),
+            child: Text(l10n.selectorDone(_selected.length)),
           ),
         ),
       ),
@@ -162,7 +162,7 @@ class _SelectableListState extends State<SelectableList>
               suffixIcon: _search.text.isEmpty
                   ? null
                   : IconButton(
-                      tooltip: 'Clear search',
+                      tooltip: AppLocalizations.of(context).clearSearch,
                       icon: const Icon(Icons.close_rounded),
                       onPressed: () => setState(_search.clear),
                     ),
@@ -175,12 +175,13 @@ class _SelectableListState extends State<SelectableList>
   }
 
   Widget _buildContent() {
+    final l10n = AppLocalizations.of(context);
     if (_failed) {
       return MessageView(
         icon: Icons.cloud_off_rounded,
-        title: "Couldn't load this list",
-        message: 'Check your internet connection and try again.',
-        actionLabel: 'Try again',
+        title: l10n.listErrorTitle,
+        message: l10n.listErrorMessage,
+        actionLabel: l10n.tryAgain,
         onAction: _retry,
       );
     }
@@ -193,10 +194,10 @@ class _SelectableListState extends State<SelectableList>
     if (visible.isEmpty) {
       return MessageView(
         icon: Icons.search_off_rounded,
-        title: 'Nothing here',
+        title: l10n.noResultsTitle,
         message: items.isEmpty
             ? widget.emptyMessage
-            : 'No results for "${_search.text.trim()}".',
+            : l10n.noResults(_search.text.trim()),
       );
     }
     return ListView.builder(

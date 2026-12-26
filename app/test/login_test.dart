@@ -3,10 +3,12 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mixafy/api_service.dart';
+import 'package:mixafy/l10n/app_localizations.dart';
 import 'package:mixafy/songs_mixer.dart';
 import 'package:mixafy/spotify_auth.dart';
 import 'package:mixafy/spotify_helper.dart';
@@ -247,7 +249,9 @@ void main() {
           service(FakeSpotify([noDevices]), accounts).getDevices(),
           throwsA(predicate((Object e) =>
               !isSessionExpired(e) &&
-              describePlaybackError(e).contains('internet'))));
+              describePlaybackError(
+                      e, lookupAppLocalizations(const Locale('en')))
+                  .contains('internet'))));
       expect(logouts, 0);
     });
   });

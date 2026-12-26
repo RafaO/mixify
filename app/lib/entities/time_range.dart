@@ -1,3 +1,5 @@
+import 'package:mixafy/l10n/app_localizations.dart';
+
 /// A sealed class to represent the filter range
 abstract class TimeRange {
   const TimeRange();
@@ -48,19 +50,12 @@ abstract class TimeRange {
     }
   }
 
-  /// For example "added within 3 months"
-  String get description =>
-      this is Forever ? 'added any time' : 'added within $this';
+  /// For example "3 months"
+  String label(AppLocalizations l10n) => l10n.timeRangeLabel(toJson());
 
-  /// Override toString for better display
-  @override
-  String toString() {
-    if (this is OneMonth) return '1 month';
-    if (this is ThreeMonths) return '3 months';
-    if (this is OneYear) return '1 year';
-    if (this is Forever) return 'Any time';
-    return 'Unknown TimeRange';
-  }
+  /// For example "added within 3 months"
+  String description(AppLocalizations l10n) =>
+      l10n.timeRangeDescription(toJson());
 }
 
 class OneMonth extends TimeRange {

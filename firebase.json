@@ -3,6 +3,7 @@
     "public": "web",
     "ignore": [
       "firebase.json",
+      "readme.md",
       "**/.*",
       "**/node_modules/**"
     ],
